@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zoltan's Snarky Tarot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Montserrat:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --hot-pink: #e94560;
+            --dark-blue: #1a1a2e;
+            --light-blue: #0f3460;
+            --neon-yellow: #f0e68c;
+        }
+
+        body {
+            background-color: var(--dark-blue);
+            background-image: radial-gradient(circle, var(--dark-blue), #16213e, var(--light-blue));
+            font-family: 'Montserrat', sans-serif;
+color: rgba(255, 255, 255, 0.9); /* A nice off-white */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px 0;
+            overflow: hidden;
+        }
+
+        #app-container {
+            width: 95%;
+            max-width: 1000px;
+            text-align: center;
+            padding: 20px;
+            border-radius: 20px;
+            /* NEW: Background image with dark overlay */
+            background: 
+                linear-gradient(rgba(26, 26, 46, 0.7), rgba(26, 26, 46, 0.7)),
+                url('https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_httpss.mj.run9Lj288i29sw_httpss.mj.run8PUlqbbCx_910049b3-8321-48a1-bcd9-1f24106d0922_1.png');
+            background-size: cover;
+            background-position: center;
+            box-shadow: 0 0 35px var(--hot-pink);
+            border: 1px solid rgba(233, 69, 96, 0.5);
+        }
+
+        h1 {
+            font-family: 'Cinzel Decorative', cursive;
+            font-size: 2.8em;
+            color: var(--hot-pink);
+            text-shadow: 0 0 10px var(--hot-pink), 0 0 20px var(--hot-pink);
+            margin: 0 0 20px 0;
+        }
+
+        #main-content {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin-bottom: 30px;
+            position: relative;
+            min-height: 520px;
+        }
+
+        #card-display-area {
+            perspective: 1500px;
+            width: 340px;
+            height: 520px;
+            position: absolute;
+            transition: transform 0.8s ease-in-out;
+        }
+        
+        #main-content.state-read #card-display-area {
+            transform: translateX(-195px);
+        }
+        
+        #card-display-area h2 {
+            color: var(--hot-pink);
+            text-shadow: 0 0 8px var(--hot-pink);
+        }
+        
+        @keyframes deal-in {
+            from { transform: translateY(-100vh) rotate(-30deg); opacity: 0; }
+            to { transform: translateY(0) rotate(0); opacity: 1; }
+        }
+
+        .card-container.deal-in-animation {
+            animation: deal-in 0.7s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        .card-container {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.9s cubic-bezier(0.68, -0.55, 0.27, 1.55);
+        }
+
+        .card-container.flipped { transform: rotateY(180deg); }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+            background-color: var(--light-blue);
+        }
+
+        .card-front img { width: 100%; height: 100%; object-fit: cover; }
+
+        .card-back {
+            transform: rotateY(180deg);
+            padding: 20px;
+            justify-content: center;
+        }
+        
+        .card-text-wrapper {
+             width: 100%;
+             height: 100%;
+             display: flex;
+             flex-direction: column;
+             justify-content: center;
+             font-family: 'Cinzel Decorative', cursive; /* NEW FONT */
+        }
+        
+        .card-title { color: var(--hot-pink); font-size: 1.6rem; margin-bottom: 0.8rem; }
+        .interpretation-text {
+    font-size: 1.0rem;
+    line-height: 1.6;
+    font-family: 'Montserrat', sans-serif;
+    color: rgba(255, 255, 255, 0.9); /* A nice off-white */
+    font-weight: 500; /* A little bolder */
+} /* Interpretation is more readable */
+        .punchline-text {
+            font-size: 1.1rem;
+            margin-top: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, visibility 0.8s;
+        }
+        .punchline-text.visible { opacity: 1; visibility: visible; }
+        .punchline-text strong { color: var(--neon-yellow); text-shadow: 0 0 4px var(--neon-yellow); font-family: 'Montserrat', sans-serif;  font-weight: bold; }
+
+        #interactive-sidebar {
+            width: 250px;
+            padding: 20px;
+            border-radius: 15px;
+            border: 3px dotted var(--neon-yellow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 20px;
+            animation: flicker-animation 4s infinite linear;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out 0.5s;
+            transform: translateX(195px);
+        }
+        
+        #main-content.state-read #interactive-sidebar { opacity: 1; }
+
+        @keyframes flicker-animation {
+            0%, 100% { box-shadow: 0 0 15px var(--neon-yellow); }
+            50% { box-shadow: 0 0 25px var(--neon-yellow); }
+        }
+
+        .prompt-text { color: var(--neon-yellow); text-shadow: 0 0 8px var(--neon-yellow); font-size: 1.1em; }
+        .sidebar-btn { background-color: transparent; color: var(--neon-yellow); border: 1px solid var(--neon-yellow); padding: 10px 20px; font-family: 'Montserrat', sans-serif; cursor: pointer; border-radius: 5px; font-weight: bold; }
+        .sidebar-btn:disabled { cursor: not-allowed; opacity: 0.5; }
+
+        .button { background-color: var(--hot-pink); color: #ffffff; border: none; padding: 15px 30px; font-size: 1.2em; font-weight: bold; cursor: pointer; border-radius: 10px; margin: 10px; }
+        #history-area { margin-top: 20px; min-height: 80px; display: flex; flex-wrap: wrap; justify-content: center; }
+        .thumbnail { width: 50px; height: 80px; cursor: pointer; border-radius: 5px; object-fit: cover; margin: 5px; transition: transform 0.2s; }
+        .thumbnail:hover { transform: scale(1.1); }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" src="https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/Halloween%20Carnival%20-%20Loop%20(Stitched%20Clip).mp3" loop></audio>
+    <audio id="sfx-draw" src="#"></audio>
+    <audio id="sfx-flip" src="#"></audio>
+    <audio id="sfx-click" src="#"></audio>
+
+    <div id="app-container">
+        <h1>Zoltan's Snarky Tarot</h1>
+        <div id="main-content">
+            <div id="card-display-area"></div>
+            <div id="interactive-sidebar">
+                <p class="prompt-text"></p>
+                <button class="sidebar-btn">wtf was that?</button>
+            </div>
+        </div>
+        <div id="controls"></div>
+        <div id="history-area"></div>
+    </div>
+    <script>
+        // --- DATA STORE ---
+        const fullTarotDeck = [
+            { name: "The Fool", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_1_of_tacos_tarot_card_designed_in_the_style_o_3bb829ec-6eb6-4962-b97f-cd4338a89e1d.png", interpretation: "Oh look, you're about to do something incredibly stupid with absolutely no planning. How original! You're standing at the edge of a cliff, ready to jump because \"the universe will provide.\" Spoiler: The universe is busy and doesn't care about your impulsive life choices. Pack a parachute next time, genius.", punchline: "Leap without looking and pray for soft ground." },
+            { name: "The Magician", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_10_of_tacos_tarot_card_designed_in_the_style__c9cd8119-ddcb-4aed-95a8-55b4146a6c6d.png", interpretation: "You think you have all the tools to make things happen? Cute. You've got the wand, the cup, the sword, and the pentacle, but let's be real - you're just winging it and hoping nobody notices you have no idea what you're doing. Your \"manifestation\" is called Google, and your \"power\" comes from charging your phone.", punchline: "All the props, none of the talent." },
+            { name: "The High Priestess", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2atkp5e878c73cqa4pg_image.png", interpretation: "Oh, so you think you're mysterious now? Sitting there with your secrets and your \"intuition.\" Let me guess, you read one article on meditation and now you're basically a psychic. The only thing you're intuiting is what to order for dinner. Your subconscious isn't speaking to you; it's just replaying that embarrassing thing you did in 8th grade.", punchline: "Your inner voice is just your anxiety with a fancy hat." },
+            { name: "The Empress", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_three_of_Housewife_tarot_card_featuring_a_s_580a0f63-6185-4add-88e7-1536edbcef21_1.png", interpretation: "Look at you, Mother Nature incarnate! You're nurturing, creative, and probably have a house full of plants you're slowly killing. Your \"abundance\" is maxed-out credit cards and takeout containers. You're not creating life; you're creating a mess. But hey, at least you look good doing it.", punchline: "Fertile imagination, barren bank account." },
+            { name: "The Emperor", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_Greedy_king_whimsical_watercolors_Akira_Uno_Yuk_8bd76d93-6229-4337-a10a-0f3216fb6f75_0.png", interpretation: "Ah, the boss of everything! You've got rules for everything and everyone, including how people should breathe in your presence. Your \"structure\" is called being controlling, and your \"discipline\" is just you being a joyless tyrant. No wonder you're alone with your spreadsheet and your sense of superiority.", punchline: "King of your castle, and the only subject." },
+            { name: "The Hierophant", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2atrude878c73csr3i0_image.png", interpretation: "You're the human equivalent of a textbook. Boring, outdated, and desperately clinging to traditions nobody cares about anymore. Your \"spiritual wisdom\" comes from Pinterest quotes, and your \"beliefs\" change with whatever trend is popular. You're not seeking enlightenment; you're seeking validation.", punchline: "Traditional values, modern hypocrisy." },
+            { name: "The Lovers", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_a_colorful_tarot_card_in_the_style_of_Rider-Wai_8e818193-9d62-4169-a683-57fd8fea38c2_2.png", interpretation: "Oh great, another choice to make. As if you don't have enough commitment issues already. Pick something and stick with it for once - or don't, and keep wondering why you're alone on Friday nights. Your \"harmony\" is you arguing with yourself in the grocery store about which ice cream to buy.", punchline: "Indecision is your only true love." },
+            { name: "The Chariot", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2at9e5e878c73cs73rg_image.png", interpretation: "You think you're in control? That's adorable. You're just two horses pulling in opposite directions while you pretend to be steering. Your \"victory\" is just you not crashing today. Your determination is impressive, but so is a hamster on a wheel - lots of energy, zero progress.", punchline: "Going nowhere fast, with style." },
+            { name: "Strength", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_1_of_tacos_tarot_card_designed_in_the_style_f9ef0a56-5934-4049-9bd3-4e2bf2d94831_0.png", interpretation: "Look at you, taming your inner beast! Or just suppressing your urge to scream at strangers. Your \"compassion\" is you not telling people what you really think of them. Your inner strength is mostly just you holding in a fart during an important meeting. Impressive, I guess?", punchline: "One bad day away from a meltdown." },
+            { name: "The Hermit", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%2S/thetaytertott_the_three_of_Housewife_tarot_card_designed_in_t_5473d3eb-b18d-4e25-b4c8-ea939023db74_3.png", interpretation: "You're not \"soul searching\"; you're just avoiding people. Your \"inner guidance\" is you talking to yourself in the shower. Your solitude isn't a choice; it's a consequence of your sparkling personality. The only wisdom you're gaining is how to microwave dinner for one.", punchline: "Alone by choice, or so you tell yourself." },
+            { name: "Wheel of Fortune", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_httpss.mj.runhsme7Ug7r-k_httpss.mj.runo4zr6iJqu_b1718a84-30a0-40ca-9524-c35776137c3b_0.png", interpretation: "Oh honey, you think you're in control of your life? That's precious. The wheel is spinning, and you're just along for the ride. Your \"destiny\" is basically a series of random events you're trying to call a plan. When things go wrong, it's \"bad karma\"; when they go right, you're a genius. Make up your mind!", punchline: "Life's roulette, and you're always betting on zero." },
+            { name: "Justice", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2atklle878c73csjd10_image.png", interpretation: "You want justice? You can't even decide what to have for breakfast. Your \"truth\" changes depending on who's listening. You're not seeking fairness; you're seeking an outcome that benefits you. The scales of justice would break under the weight of your double standards.", punchline: "Blind justice, but you're peeking." },
+            { name: "The Hanged Man", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_10_of_tacos_tarot_card_designed_in_the_styl_3e604d7e-1983-492a-b3cc-8b6ec3577e7c_2.png", interpretation: "You're stuck. Literally and figuratively. You call it \"suspension\" and \"letting go,\" but really you're just procrastinating. Your \"sacrifice\" is you not getting what you want because you refuse to do anything about it. The only new perspective you're gaining is how dusty your ceiling is.", punchline: "Upside down and going nowhere." },
+            { name: "Death", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_a_colorful_psychedelic_tarot_card_in_the_style_of_dc80ffa9-7564-457c-8ffc-38c027368ec7.png", interpretation: "No, you're not going to die. Probably. But that thing you're clinging to? Yeah, that's dead. Your \"transformation\" is you finally admitting that relationship/job/haircut isn't working. Change is coming whether you like it or not, so maybe stop fighting it and get on with your \"new beginning\" already.", punchline: "Out with the old, in with the slightly less old." },
+            { name: "Temperance", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_three_of_Housewife_tarot_card_featuring_a_s_49abd595-2740-4a08-9376-b42ed1c1649b_2.png", interpretation: "You think you're balanced? Your life is a seesaw with an elephant on one end and a feather on the other. Your \"moderation\" is you having \"just one more\" of everything. Your patience is nonexistent, and your purpose changes with your mood. The only thing you're tempering is your disappointment.", punchline: "All things in moderation, especially moderation." },
+            { name: "The Devil", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2ar23de878c738rcbdg_image.png", interpretation: "Oh, you're being tempted? By what, another season of that show you binge-watch? Your \"bondage\" is your phone and your \"addiction\" is caffeine. You're not chained by materialism; you're chained by your inability to save money. The only illusion here is you thinking you have your life together.", punchline: "Slave to your vices, and they're not even interesting." },
+            { name: "The Tower", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/604a44a8ec08efffda7050de8150fcfc_d2at2n5e878c73crvq0g_image.png", interpretation: "Buckle up, buttercup. Everything you thought was stable is about to come crashing down. Your \"sudden change\" is called consequences, and your \"chaos\" is your life catching up with you. That revelation you're about to have? It's that you've been lying to yourself. Enjoy the fall!", punchline: "Your house of cards just got hit by a tornado." },
+            { name: "The Star", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_three_of_Housewife_tarot_card_designed_for__d04104b4-af23-49e6-8b85-b7c3235c29d9_0.png", interpretation: "You're looking for hope? That's cute. Your \"faith\" is in the delivery guy showing up on time, and your \"purpose\" is finding the perfect meme to describe your mood. The only renewal happening is your subscription to a streaming service. But hey, at least you're optimistic about things not working out!", punchline: "Wish upon a star, but pack a parachute." },
+            { name: "The Moon", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_10_of_tacos_tarot_card_designed_in_the_styl_3e604d7e-1983-492a-b3cc-8b6ec3577e7c_1.png", interpretation: "You're lost in the dark, both literally and figuratively. Your \"intuition\" is just anxiety dressed up as insight. That fear you're feeling? It's your brain reminding you of all the stupid things you've done. The moon isn't illuminating your path; it's just highlighting how lost you really are.", punchline: "Can't see the forest for the trees, or the trees for the dark." },
+            { name: "The Sun", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_three_of_Housewife_tarot_card_designed_in_t_5473d3eb-b18d-4e25-b4c8-ea939023db74_0.png", interpretation: "Look at you, all bright and shiny! Your \"happiness\" lasts until you check your bank account, and your \"success\" is relative. Your vitality comes from three cups of coffee, and your positivity is just denial with a smile. But hey, at least you're not crying today. Progress!", punchline: "Sunscreen recommended for this level of delusion." },
+            { name: "Judgement", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_1_of_tacos_tarot_card_designed_in_the_style_o_b5df026a-7a23-434f-aec7-dc5a249180e5.png", interpretation: "Time to face the music! Your \"inner calling\" is probably just your stomach growling, and your \"awakening\" is you realizing you've been making bad decisions. The only judgement happening here is you judging yourself for that thing you did. Again. Maybe try absolution instead of self-loathing?", punchline: "Judge not lest ye be judged... but you're still judging." },
+            { name: "The World", image: "https://file.garden/aFie3hiQrkOwcT_Y/TAROT%20PROOFS/thetaytertott_the_10_of_tacos_tarot_card_designed_in_the_style__c9cd8119-ddcb-4aed-95a8-55b4146a6c6d.png", interpretation: "You did it! You finished something! Now what? Your \"completion\" is just you running out of things to binge-watch, and your \"accomplishment\" is you not giving up today. Your \"harmony\" is temporary, and your \"travel\" plans are just scrolling through vacation photos. Enjoy this moment before you find something new to stress about!", punchline: "You've arrived. Now where are you going?" }
+        ];
+        const promptMessages = [ "Too complex? Ask the fortune teller...", "Need a less cryptic explanation? Mash that button...", "Zoltan doesn't always make sense...", "Clear as a teenager's complexion...", "Easier explanation available below:", "Wtf is that supposed to mean??", "Yikes. Zoltan came to read you to filth...", "The library is... open?!", "Violets are blue, roses are dead...", "If you didn't get the complex bullshit above...", "DO NOT CLICK THE BUTTON BELOW.", "Lol sure. Keep actin' like you understood that..." ];
+        const gagTexts = ["I'm a fuckin dumbass. Help me.", "I do not understand context clues.", "I shit myself on the squat rack. Twice.", "My idea of a good night is crank calling the animal shelter.", "I read porn to the blind on weekends.", "I can't figure out why my fingers smell like my ass...", "I support Nintendo's right to brick consoles...", "I protest for the instagram selfies..."];
+
+        // --- STATE & DOM REFERENCES ---
+        let currentCard = null;
+        let drawnCardsHistory = [];
+        let promptIndex = 0;
+        let gagIndex = 0;
+        const HISTORY_LIMIT = 5;
+
+        const mainContent = document.getElementById('main-content');
+        const cardDisplayArea = document.getElementById('card-display-area');
+        const sidebar = document.getElementById('interactive-sidebar');
+        const controlsArea = document.getElementById('controls');
+        const historyArea = document.getElementById('history-area');
+        
+        const music = document.getElementById('bg-music');
+        const sfx = {
+            draw: document.getElementById('sfx-draw'),
+            flip: document.getElementById('sfx-flip'),
+            click: document.getElementById('sfx-click'),
+        };
+
+        // --- CORE LOGIC & STATE MANAGEMENT ---
+        function initGame() {
+            mainContent.className = 'state-initial';
+            cardDisplayArea.innerHTML = '<h2>INSERT QUARTER TO REVEAL YOUR FATE</h2>';
+            controlsArea.innerHTML = '<button id="insert-quarter-btn" class="button">INSERT QUARTER</button>';
+            document.getElementById('insert-quarter-btn').addEventListener('click', drawCard);
+        }
+
+        function drawCard() {
+            music.play(); // User interaction starts music
+            sfx.draw.play();
+            const randomIndex = Math.floor(Math.random() * fullTarotDeck.length);
+            currentCard = fullTarotDeck[randomIndex];
+            mainContent.className = 'state-card-drawn';
+            displayCardUI(currentCard);
+            updateControlsUI();
+            updateHistory();
+        }
+        
+        function temptFate() {
+            sfx.click.play();
+            promptIndex++;
+            initGame();
+            // History now persists across games
+        }
+
+        function toggleCardFlip() {
+            sfx.flip.play();
+            if (mainContent.classList.contains('state-card-drawn')) {
+                mainContent.className = 'state-read';
+                updateSidebarUI();
+                document.getElementById('read-card-btn').textContent = "FLIP CARD";
+            }
+            cardDisplayArea.querySelector('.card-container')?.classList.toggle('flipped');
+        }
+
+        function handleSidebarClick() {
+            sfx.click.play();
+            const promptEl = sidebar.querySelector('.prompt-text');
+            promptEl.textContent = gagTexts[gagIndex % gagTexts.length];
+            gagIndex++;
+            
+            cardDisplayArea.querySelector('.punchline-text')?.classList.add('visible');
+            sidebar.querySelector('.sidebar-btn').disabled = true;
+        }
+
+        // --- UI RENDERING & UPDATES ---
+        function displayCardUI(card) { /* ... same as before ... */ }
+        function updateControlsUI() { /* ... same as before ... */ }
+        
+        function updateSidebarUI() {
+            sidebar.querySelector('.prompt-text').textContent = promptMessages[promptIndex % promptMessages.length];
+            sidebar.querySelector('.sidebar-btn').disabled = false;
+        }
+
+        function updateHistory() { /* ... same as before ... */ }
+        function showHistoryCard(card) { /* ... same as before ... */ }
+        function fitTextToContainer() { /* ... same as before ... */ }
+
+        // --- INITIALIZATION ---
+        // Pre-fill the functions that were truncated for brevity
+        displayCardUI = function(card) {
+            cardDisplayArea.innerHTML = `
+                <div class="card-container deal-in-animation">
+                    <div class="card-face card-front"><img src="${card.image}" alt="${card.name}"></div>
+                    <div class="card-face card-back">
+                        <div class="card-text-wrapper">
+                             <h3 class="card-title">${card.name.toUpperCase()}</h3>
+                             <p class="interpretation-text">${card.interpretation}</p>
+                             <p class="punchline-text"><strong>Fortune Teller's personal thoughts:</strong><br>${card.punchline}</p>
+                        </div>
+                    </div>
+                </div>`;
+            requestAnimationFrame(fitTextToContainer);
+        }
+        updateControlsUI = function() {
+            controlsArea.innerHTML = `
+                <button id="read-card-btn" class="button">READ CARD</button>
+                <button id="tempt-fate-btn" class="button">TEMPT FATE</button>`;
+            document.getElementById('read-card-btn').addEventListener('click', toggleCardFlip);
+            document.getElementById('tempt-fate-btn').addEventListener('click', temptFate);
+        }
+        updateHistory = function() {
+            if (!drawnCardsHistory.some(card => card.name === currentCard.name)) {
+                if (drawnCardsHistory.length >= HISTORY_LIMIT) {
+                    drawnCardsHistory.shift();
+                }
+                drawnCardsHistory.push(currentCard);
+            }
+            historyArea.innerHTML = '';
+            drawnCardsHistory.forEach(card => {
+                const thumb = document.createElement('img');
+                thumb.src = card.image;
+                thumb.alt = card.name;
+                thumb.className = 'thumbnail';
+                thumb.onclick = () => showHistoryCard(card);
+                historyArea.appendChild(thumb);
+            });
+        }
+        showHistoryCard = function(card) {
+            sfx.click.play();
+            currentCard = card;
+            mainContent.className = 'state-read';
+            displayCardUI(card);
+            cardDisplayArea.querySelector('.card-container').classList.add('flipped');
+            updateControlsUI();
+            updateSidebarUI();
+            handleSidebarClick();
+            document.getElementById('read-card-btn').textContent = "FLIP CARD";
+        }
+        fitTextToContainer = function() {
+            const wrapper = cardDisplayArea.querySelector('.card-text-wrapper');
+            if (!wrapper) return;
+            let fontSize = 16;
+            wrapper.style.fontSize = `${fontSize}px`;
+            while (wrapper.scrollHeight > wrapper.clientHeight && fontSize > 8) {
+                fontSize -= 0.5;
+                wrapper.style.fontSize = `${fontSize}px`;
+            }
+        }
+        sidebar.querySelector('.sidebar-btn').addEventListener('click', handleSidebarClick);
+        initGame();
+
+    </script>
+</body>
+</html>
